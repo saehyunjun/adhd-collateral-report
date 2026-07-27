@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADHD Collateral Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16202B;
+    --paper:#EFF1F0;
+    --card:#FFFFFF;
+    --rule:#DCE2E3;
+    --rule-soft:#EAEEEE;
+    --muted:#68787F;
+    --signal:#2F6F6B;
+    --signal-soft:#E7F0EF;
+    --flag:#A8452E;
+    --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --serif:"IBM Plex Serif",Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.5;
+  }
+  .wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;max-width:1080px;margin:0 auto;padding:0 24px 96px}
+
+  /* ---------- masthead ---------- */
+  header.masthead{grid-column:1/-1;padding:44px 0 26px;border-bottom:1px solid var(--rule)}
+  .clinic{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4.4vw,40px);letter-spacing:-.01em;margin:10px 0 8px}
+  .lede{max-width:56ch;color:var(--muted);margin:0}
+
+  /* ---------- rail ---------- */
+  .rail{position:sticky;top:0;align-self:start;padding-top:36px;max-height:100vh;overflow-y:auto;scrollbar-width:thin}
+  .rail-title{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .rail a{display:flex;gap:9px;align-items:baseline;text-decoration:none;color:var(--muted);font-size:13px;padding:3px 0;line-height:1.35}
+  .rail a:hover{color:var(--ink)}
+  .rail .dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;border:1px solid var(--rule);margin-top:6px;transition:background .18s,border-color .18s}
+  .rail a.done .dot{background:var(--signal);border-color:var(--signal)}
+  .rail a.done{color:var(--ink)}
+  .rail .grp{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:18px 0 7px}
+  .rail .grp:first-of-type{margin-top:0}
+  .tally{margin-top:22px;padding-top:14px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  /* ---------- form ---------- */
+  main{padding-top:36px;min-width:0}
+  .group-head{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);
+    padding:34px 0 12px;border-bottom:1px solid var(--ink);margin-bottom:22px}
+  .group-head:first-child{padding-top:0}
+
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:22px 24px;margin-bottom:14px;scroll-margin-top:16px}
+  .card.answered{border-left:2px solid var(--signal);padding-left:23px}
+  .sec-label{font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 10px}
+  .q{margin:0 0 14px;max-width:62ch}
+  .req{color:var(--flag)}
+
+  .yn{display:flex;gap:8px;margin-bottom:6px}
+  .yn label{
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+    border:1px solid var(--rule);padding:7px 20px;cursor:pointer;border-radius:2px;background:#fff;
+    transition:all .15s;user-select:none;
+  }
+  .yn label:hover{border-color:var(--muted)}
+  .yn input{position:absolute;opacity:0;width:0;height:0}
+  .yn input:checked + span{}
+  .yn label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+  .yn label:has(input:focus-visible){outline:2px solid var(--signal);outline-offset:2px}
+
+  .examples{margin-top:16px;border-top:1px solid var(--rule-soft);padding-top:14px}
+  .ex-label{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer;max-width:70ch}
+  .opt input{appearance:none;flex:0 0 15px;width:15px;height:15px;margin:4px 0 0;border:1px solid #B9C3C4;border-radius:2px;background:#fff;cursor:pointer;transition:all .12s}
+  .opt input:checked{background:var(--signal);border-color:var(--signal)}
+  .opt input:checked::after{content:"";display:block;width:4px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(43deg);margin:1px 0 0 4.5px}
+  .opt input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  .opt:hover input{border-color:var(--signal)}
+  .opt span{font-size:15px}
+
+  .free{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .free label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  input[type=text]{
+    font-family:var(--sans);font-size:15px;color:var(--ink);
+    border:none;border-bottom:1px solid var(--rule);background:transparent;padding:5px 2px;min-width:220px;flex:1
+  }
+  input[type=text]:focus{outline:none;border-bottom-color:var(--signal);background:var(--signal-soft)}
+
+  /* respondent block */
+  .intake{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:22px 24px;margin-bottom:8px}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 26px}
+  .field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .field input{width:100%;min-width:0}
+
+  /* impairment */
+  .imp-note{max-width:62ch;margin:0 0 18px}
+  .imp-block{margin-bottom:20px}
+  .imp-head{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+    padding-bottom:6px;border-bottom:1px solid var(--rule-soft);margin-bottom:8px}
+
+  /* ---------- export ---------- */
+  .export{margin-top:40px;background:var(--ink);color:#E8EDEC;border-radius:2px;padding:26px 24px}
+  .export h2{font-family:var(--serif);font-size:22px;font-weight:600;margin:0 0 6px;color:#fff}
+  .export p{margin:0 0 18px;color:#9FB0B2;font-size:14px;max-width:58ch}
+  .email-row{margin-bottom:16px}
+  .email-row label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9FB0B2;margin-bottom:3px}
+  .email-row input{width:100%;max-width:380px;color:#fff;border-bottom-color:#3B4A55}
+  .email-row input:focus{background:rgba(255,255,255,.06);border-bottom-color:#7FBDB6}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  button{
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;cursor:pointer;
+    padding:11px 18px;border-radius:2px;border:1px solid #3B4A55;background:transparent;color:#E8EDEC;transition:all .15s
+  }
+  button:hover{border-color:#7FBDB6;color:#fff}
+  button.primary{background:#7FBDB6;border-color:#7FBDB6;color:#12211F;font-weight:500}
+  button.primary:hover{background:#96CCC5;border-color:#96CCC5}
+  button:focus-visible{outline:2px solid #7FBDB6;outline-offset:2px}
+  .status{margin-top:12px;font-family:var(--mono);font-size:11px;color:#7FBDB6;min-height:16px}
+  .preview{margin-top:18px;display:none}
+  .preview.on{display:block}
+  .preview pre{
+    font-family:var(--mono);font-size:11.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+    background:#0E1720;border:1px solid #2A3843;border-radius:2px;padding:16px;max-height:440px;overflow:auto;margin:0;color:#CBD8D6
+  }
+  footer{grid-column:1/-1;margin-top:34px;font-size:12px;color:var(--muted);max-width:70ch}
+
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr;gap:0}
+    .rail{display:none}
+    main{padding-top:24px}
+    header.masthead{padding-top:28px}
+    .card,.intake,.export{padding:18px 16px}
+    .wrap{padding:0 14px 72px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="clinic">Bay Area Neuropsychiatry &nbsp;·&nbsp; 870 Market Street, Suite 341, San Francisco, California</div>
+    <h1>ADHD Collateral Report</h1>
+    <p class="lede">For someone who knows the patient well. Answer each section about <em>them</em>, not about yourself. Nothing is stored or sent anywhere until you choose an export option at the end.</p>
+  </header>
+
+  <nav class="rail" aria-label="Section progress">
+    <div class="rail-title">Progress</div>
+    <div id="railList"></div>
+    <div class="tally"><span id="tally">0 / 17</span> answered</div>
+  </nav>
+
+  <main>
+    <div class="group-head">Who is completing this</div>
+    <div class="intake">
+      <div class="fields">
+        <div class="field"><label for="f_patient">Patient name</label><input type="text" id="f_patient"></div>
+        <div class="field"><label for="f_name">Your name</label><input type="text" id="f_name"></div>
+        <div class="field"><label for="f_rel">Relationship to patient</label><input type="text" id="f_rel" placeholder="Partner, parent, friend…"></div>
+        <div class="field"><label for="f_known">How long you've known them</label><input type="text" id="f_known" placeholder="e.g. 12 years"></div>
+        <div class="field"><label for="f_date">Date completed</label><input type="text" id="f_date"></div>
+      </div>
+    </div>
+
+    <div id="form"></div>
+
+    <section class="export" id="export">
+      <h2>Send this report</h2>
+      <p>Everything is exported as plain text. Copying and pasting into a new email is the most reliable route — long forms can exceed what a mailto link will carry.</p>
+      <div class="email-row">
+        <label for="f_to">Send to</label>
+        <input type="text" id="f_to" placeholder="clinic@example.com">
+      </div>
+      <div class="actions">
+        <button class="primary" id="btnCopy">Copy report text</button>
+        <button id="btnMail">Open in email</button>
+        <button id="btnDownload">Download .txt</button>
+        <button id="btnPreview">Show preview</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="preview" id="preview"><pre id="previewText"></pre></div>
+    </section>
+
+  </main>
+
+  <footer>
+    Transcribed from the Bay Area Neuropsychiatry collateral questionnaire. Two lists — fidgeting/squirming and self-confidence — were partially cut off in the source screenshots, so double-check those against the original before relying on this version.
+  </footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   QUESTION DATA
+------------------------------------------------------------------ */
+const SECTIONS = [
+{ group:"Inattention", id:"carelessness", title:"Carelessness",
+  q:"Do they often fail to give close attention to details or make careless errors?",
+  exLabel:"Examples",
+  opts:["They make careless mistakes.","They rush through activities/tasks they are doing.","They do not read instructions carefully.","They do not check their work.","They are messy/sloppy.","They need excessive amounts of time to complete detailed tasks."],
+  other:true, comments:true },
+
+{ group:"Inattention", id:"attention", title:"Attention",
+  q:"Do they often fail to sustain attention in tasks or activities?",
+  exLabel:"Examples as an adult",
+  opts:["They have a hard time finishing activities/tasks because they forget what they were doing and start something else.","They are easily distracted.","They have a hard time watching a movie through to the end.","They're easily bored."],
+  other:true, comments:true },
+
+{ group:"Inattention", id:"listening", title:"Listening",
+  q:"Do they often appear to not be listening to what is being said to them?",
+  exLabel:"Examples",
+  opts:["They often appear dreamy or preoccupied.","They have difficulty concentrating on a conversation.","They seem to be listening but then forget or seem like they don't know what a conversation was about.","They often change the subject of the conversation.","Their thoughts are often somewhere else.","They seem to \u201Cnot be there at all.\u201D"],
+  other:true, comments:true },
+
+{ group:"Inattention", id:"followthrough", title:"Follow Through",
+  q:"Do they often fail to follow through on instructions or to finish tasks?",
+  exLabel:"Examples during adulthood",
+  opts:["They have difficulty completing tasks, especially once the novelty has worn off.","They will miss out steps","They need a time limit to complete tasks","They struggle with completing administrative tasks","They have difficulty following instructions from a manual"],
+  other:true, comments:true },
+
+{ group:"Inattention", id:"organization", title:"Organization",
+  q:"Do they often find it difficult to organize tasks and activities?",
+  exLabel:"Examples",
+  opts:["They have difficulty with planning normal life activities.","Their house and/or workplace are disorganized.","They plan too many tasks.","They are very inefficient in planning.","They regularly double-book by mistake.","They are usually running late.","They can never use a calendar consistently.","They have to keep to a strict schedule and are inflexible in changing.","They have a poor sense of time.","They create schedules but then end up not using them.","They need other people to structure things for them."],
+  other:true, comments:true },
+
+{ group:"Inattention", id:"mentaleffort", title:"Mental Effort",
+  q:"Do they often seem to avoid tasks which require sustained mental effort?",
+  exLabel:"Examples",
+  opts:["They do the easiest or nicest things first of all.","They postpone boring or difficult tasks.","They miss deadlines because they were putting off tasks that were uninteresting.","They do not like reading due to mental effort.","They avoid tasks that require a lot of concentration."] },
+
+{ group:"Inattention", id:"losing", title:"Losing things",
+  q:"Do they tend to lose things?",
+  exLabel:"Examples",
+  opts:["Mislays wallet, keys, or agenda","Often leaves things behind","Loses papers for work","Loses a lot of time searching for things","Gets in a panic if other people move things around","Stores things away in the wrong place","Loses notes, lists or telephone numbers"] },
+
+{ group:"Inattention", id:"distractibility", title:"Distractibility",
+  q:"Are they often easily distracted by external stimuli?",
+  exLabel:"Examples",
+  opts:["If they are interrupted, they have a lot of difficulty picking up the thread again.","They are easily distracted by noises or events.","They are easily distracted by the conversations of others.","They have difficulty in filtering and/or selecting information."] },
+
+{ group:"Inattention", id:"forgetfulness", title:"Forgetfullness",
+  q:"Are they often forgetful during daily activities?",
+  exLabel:"Examples",
+  opts:["They forget appointments or other obligations.","They forget their keys.","They need frequent reminders for appointments","They often have to return home to fetch forgotten things","They have a very rigid adherence to lists to make sure things aren't forgotten"] },
+
+{ group:"Impulsivity", id:"fidgeting", title:"Fidgeting/squirming",
+  q:"Do they tend to fidget/squirm?",
+  exLabel:"Examples",
+  opts:["Difficulty sitting still","Fidgets with the legs","Tapping with a pen or playing with something","Fiddling with hair or biting nails"] },
+
+{ group:"Impulsivity", id:"seated", title:"Staying seated",
+  q:"Do they often stand up in situations where the expectation is that they should remain in their seat?",
+  exLabel:"Examples",
+  opts:["Avoids symposiums, lectures, church etc.","Prefers to walk around rather than sit","Never sits still for long, always moving around","Makes excuses in order to be able to walk around"] },
+
+{ group:"Impulsivity", id:"quietly", title:"Working quietly",
+  q:"Do they have a difficult time engaging in leisure activities quietly?",
+  exLabel:"Examples",
+  opts:["Talks during activities when this is not appropriate","Being loud in all kinds of situations","Difficulty doing activities quietly","Difficulty in speaking softly"] },
+
+{ group:"Impulsivity", id:"onthego", title:"On the go",
+  q:"Are they often on the go or do they often act as if \u201Cdriven by a motor\u201D?",
+  exLabel:"Examples",
+  opts:["Always busy doing something","Has too much energy, always on the move","Stepping over own boundaries","Finds it difficult to let things go, excessively driven"] },
+
+{ group:"Impulsivity", id:"talking", title:"Talking excessively",
+  q:"Do they often talk excessively?",
+  exLabel:"Examples as an adult",
+  opts:["So busy talking that other people find it tiring","Known to be an incessant talker","Finds it difficult to stop talking","Tendency to talk too much","Not giving others room to interject during a conversation","Needing a lot of words to say something"] },
+
+{ group:"Impulsivity", id:"blurting", title:"Blurting out answers",
+  q:"Do they often give the answer before questions have been completed?",
+  exLabel:"Examples as an adult",
+  opts:["Talking without a filter","Saying things without thinking first","Giving people answers before they have finished speaking","Completing other people's words","Being tactless"] },
+
+{ group:"Impulsivity", id:"waiting", title:"Waiting for turn",
+  q:"Do they often find it difficult to await their turn?",
+  exLabel:"Examples",
+  opts:["Difficulty waiting in a line, jumping the line","Difficulty in patiently waiting in the traffic/traffic jams","Difficulty waiting their turn during conversations","Being impatient","Quickly starting relationships/jobs, or ending/leaving these because of impatience"] },
+
+{ group:"Impulsivity", id:"interruption", title:"Interruption",
+  q:"Do they often interrupt the activities of others, or intrude on others?",
+  exLabel:"Examples",
+  opts:["Being quick to interfere with others","Interrupts others","Disturbs other people's activities without being asked","Comments from others about interference","Difficulty respecting the boundaries of others","Having an opinion about everything and immediately expressing it"] }
+];
+
+const IMPAIRMENT = [
+{ id:"imp_work", head:"Work/education",
+  opts:["Did not complete education/training needed for work","Work below level of education","Tire quickly of a workplace","Pattern of many short-lasting jobs","Difficulty with administrative work/planning","Not achieving promotions","Underperforming at work","Left work following arguments or dismissal","Sickness benefits/disability benefit as a result of symptoms","Limited impairment"] },
+{ id:"imp_rel", head:"Relationship and/or family",
+  opts:["Tire quickly of relationships","Impulsively commencing/ending relationships","Unequal partner relationship owing to symptoms","Relationship problems, lots of arguments, lack of intimacy","Divorced owing to symptoms","Problems with sexuality as a result of inattention or impulsivity","Difficulty with housekeeping and/or administration","Financial problems or gambling","Not daring to start a relationship","Limited impairment"] },
+{ id:"imp_soc", head:"Social Contacts",
+  opts:["Tire quickly of social contacts","Difficulty maintaining social contacts","Conflicts as a result of communication problems","Difficulty initiating social contacts","Low self-assertiveness as a result of negative experiences","Not being attentive (i.e. forget to send a card/empathizing/phoning, etc)","Limited impairment"] },
+{ id:"imp_free", head:"Free time / hobby",
+  opts:["Unable to relax properly during free time","Having to play lots of sports in order to relax","Injuries as a result of excessive sport","Unable to finish a book or watch a film all the way through","Being continually busy and therefore becoming overtired","Tire quickly of hobbies","Accidents/loss of driving license as a result of reckless driving behavior","Sensation seeking and/or taking too many risks","Contact with the police/the courts","Binge eating","Limited impairment"] },
+{ id:"imp_self", head:"Self-confidence / self-image",
+  opts:["Uncertainty through negative comments of others","Negative self-image due to experiences of failure","Fear of failure in terms of starting new things","Excessive intense reaction to criticism","Perfectionism","Distressed by the symptoms of ADHD","Limited impairment"] }
+];
+
+/* ------------------------------------------------------------------
+   RENDER
+------------------------------------------------------------------ */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const form = document.getElementById("form");
+const rail = document.getElementById("railList");
+let html = "", railHtml = "", lastGroup = "";
+
+SECTIONS.forEach((s,i)=>{
+  if(s.group !== lastGroup){
+    html += `<div class="group-head">${s.group}</div>`;
+    railHtml += `<div class="grp">${s.group}</div>`;
+    lastGroup = s.group;
+  }
+  railHtml += `<a href="#sec_${s.id}" id="rail_${s.id}"><span class="dot"></span><span>${esc(s.title)}</span></a>`;
+
+  let o = s.opts.map((t,n)=>`<label class="opt"><input type="checkbox" data-sec="${s.id}" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("");
+  if(s.other) o += `<label class="opt"><input type="checkbox" data-sec="${s.id}" data-other="1" value="Other"><span>Other</span></label>
+     <div class="free"><input type="text" id="other_${s.id}" placeholder="Describe" aria-label="Other, for ${esc(s.title)}"></div>`;
+
+  html += `
+  <section class="card" id="sec_${s.id}" data-sec="${s.id}">
+    <h2 class="sec-label">${esc(s.title)}</h2>
+    <p class="q">${esc(s.q)} <span class="req" aria-hidden="true">*</span></p>
+    <div class="yn" role="radiogroup" aria-label="${esc(s.q)}">
+      <label><input type="radio" name="yn_${s.id}" value="Yes"><span>Yes</span></label>
+      <label><input type="radio" name="yn_${s.id}" value="No"><span>No</span></label>
+    </div>
+    <div class="examples">
+      <div class="ex-label">${esc(s.exLabel)} — check all that apply</div>
+      ${o}
+      ${s.comments ? `<div class="free"><label for="cm_${s.id}">Comments</label><input type="text" id="cm_${s.id}"></div>` : ""}
+    </div>
+  </section>`;
+});
+
+/* impairment */
+html += `<div class="group-head">Impairment</div>
+  <div class="card" id="sec_impairment">
+    <p class="imp-note"><strong>ADHD can manifest itself in many different ways. Please check all of the following that you feel apply:</strong></p>
+    ${IMPAIRMENT.map(b=>`
+      <div class="imp-block">
+        <div class="imp-head">${esc(b.head)}</div>
+        ${b.opts.map(t=>`<label class="opt"><input type="checkbox" data-imp="${b.id}" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}
+      </div>`).join("")}
+    <div class="free"><label for="cm_impairment">Anything else</label><input type="text" id="cm_impairment"></div>
+  </div>`;
+
+form.innerHTML = html;
+rail.innerHTML = railHtml;
+
+/* prefill today's date */
+document.getElementById("f_date").value = new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+
+/* ------------------------------------------------------------------
+   STATE / PROGRESS
+------------------------------------------------------------------ */
+function refresh(){
+  let done = 0;
+  SECTIONS.forEach(s=>{
+    const picked = document.querySelector(`input[name="yn_${s.id}"]:checked`);
+    const card = document.getElementById("sec_"+s.id);
+    const link = document.getElementById("rail_"+s.id);
+    if(picked){ done++; card.classList.add("answered"); link.classList.add("done"); }
+    else { card.classList.remove("answered"); link.classList.remove("done"); }
+  });
+  document.getElementById("tally").textContent = done + " / " + SECTIONS.length;
+}
+form.addEventListener("change", refresh);
+refresh();
+
+/* ------------------------------------------------------------------
+   PLAIN TEXT BUILD
+------------------------------------------------------------------ */
+const val = id => (document.getElementById(id)?.value || "").trim();
+
+function buildText(){
+  const L = [];
+  const rule = "==================================================";
+  L.push("ADHD COLLATERAL REPORT");
+  L.push("Bay Area Neuropsychiatry");
+  L.push("870 Market Street, Suite 341, San Francisco, California");
+  L.push(rule, "");
+  L.push("Patient: " + (val("f_patient") || "—"));
+  L.push("Completed by: " + (val("f_name") || "—"));
+  L.push("Relationship to patient: " + (val("f_rel") || "—"));
+  L.push("Known the patient for: " + (val("f_known") || "—"));
+  L.push("Date completed: " + (val("f_date") || "—"));
+  L.push("");
+
+  let group = "";
+  SECTIONS.forEach(s=>{
+    if(s.group !== group){ group = s.group; L.push(rule, group.toUpperCase(), rule, ""); }
+    L.push(s.title.toUpperCase());
+    L.push(s.q);
+    const picked = document.querySelector(`input[name="yn_${s.id}"]:checked`);
+    L.push("  Answer: " + (picked ? picked.value : "[not answered]"));
+
+    const checked = [...document.querySelectorAll(`input[data-sec="${s.id}"]:checked`)];
+    if(checked.length){
+      L.push("  " + s.exLabel + ":");
+      checked.forEach(c=>{
+        if(c.dataset.other){
+          const t = val("other_"+s.id);
+          L.push("    - Other: " + (t || "[not specified]"));
+        } else {
+          L.push("    - " + c.value);
+        }
+      });
+    }
+    if(s.comments){
+      const c = val("cm_"+s.id);
+      if(c) L.push("  Comments: " + c);
+    }
+    L.push("");
+  });
+
+  L.push(rule, "IMPAIRMENT", rule, "");
+  IMPAIRMENT.forEach(b=>{
+    const checked = [...document.querySelectorAll(`input[data-imp="${b.id}"]:checked`)].map(c=>c.value);
+    L.push(b.head + ":");
+    if(checked.length) checked.forEach(c=>L.push("    - " + c));
+    else L.push("    (none checked)");
+    L.push("");
+  });
+  const impc = val("cm_impairment");
+  if(impc){ L.push("Additional notes: " + impc, ""); }
+
+  const answered = SECTIONS.filter(s=>document.querySelector(`input[name="yn_${s.id}"]:checked`)).length;
+  L.push(rule);
+  L.push("Sections answered: " + answered + " of " + SECTIONS.length);
+  return L.join("\n");
+}
+
+/* ------------------------------------------------------------------
+   ACTIONS
+------------------------------------------------------------------ */
+const statusEl = document.getElementById("status");
+let statusTimer;
+function say(msg){
+  statusEl.textContent = msg;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(()=>statusEl.textContent="", 6000);
+}
+function subject(){
+  const p = val("f_patient");
+  return "ADHD Collateral Report" + (p ? " — " + p : "");
+}
+function unanswered(){
+  return SECTIONS.length - SECTIONS.filter(s=>document.querySelector(`input[name="yn_${s.id}"]:checked`)).length;
+}
+
+document.getElementById("btnCopy").addEventListener("click", async ()=>{
+  const text = buildText();
+  const missing = unanswered();
+  const note = missing ? ` ${missing} section${missing>1?"s":""} still marked [not answered].` : "";
+  try{
+    await navigator.clipboard.writeText(text);
+    say("Copied." + note);
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    say(ok ? "Copied." + note : "Copy blocked by the browser. Use Show preview and select the text manually.");
+  }
+});
+
+document.getElementById("btnMail").addEventListener("click", ()=>{
+  const text = buildText();
+  const to = val("f_to");
+  const link = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subject()) + "&body=" + encodeURIComponent(text);
+  if(link.length > 1800){
+    say("Too long for a mailto link. Copy the text instead, or download the .txt and attach it.");
+    return;
+  }
+  window.location.href = link;
+  say("Opening your email app.");
+});
+
+document.getElementById("btnDownload").addEventListener("click", ()=>{
+  const blob = new Blob([buildText()], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const p = val("f_patient").replace(/[^\w\- ]/g,"").trim().replace(/\s+/g,"-");
+  a.href = url;
+  a.download = "adhd-collateral-report" + (p ? "-" + p.toLowerCase() : "") + ".txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  say("Downloaded.");
+});
+
+const previewEl = document.getElementById("preview");
+document.getElementById("btnPreview").addEventListener("click", (e)=>{
+  const on = previewEl.classList.toggle("on");
+  e.target.textContent = on ? "Hide preview" : "Show preview";
+  if(on){
+    document.getElementById("previewText").textContent = buildText();
+    previewEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+});
+</script>
+</body>
+</html>
